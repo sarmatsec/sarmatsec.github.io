@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breach me portfolio</title>
+<meta name="claude:search" content="A cybersecurity student portfolio where the visitor becomes a data packet and flies through a 3D network: router, firewall, intrusion detection, an encrypted tunnel and finally the server core. Scrolling routes the packet, clicking sends pings with generative sound, and each hop reveals part of the portfolio. Black wireframe architecture floating in a white void with one signal-red packet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f4f1;--ink:#0a0a0a;--mute:#5a5a55;--line:#cfcfc8;--red:#ff2e12;--redink:#d0230b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.mono,code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.02;letter-spacing:-.03em;font-weight:700}
+p{margin:0 0 1em}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);border-radius:0;font-weight:500}
+button:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#gl.off{display:none}
+
+.hud{position:fixed;z-index:10;pointer-events:none;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.hud *{pointer-events:auto}
+.tl{top:0;left:0;padding:16px max(3vw,16px)}
+.tl a{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;text-decoration:none}
+.tl a b{color:var(--red)}
+.tr{top:0;right:0;padding:12px max(3vw,16px);display:flex;gap:16px;align-items:center}
+.ttl{text-align:right;line-height:1.25}
+.ttl b{font-size:22px;font-weight:500;display:block}
+.ttl span{color:var(--mute)}
+#snd{font-family:"IBM Plex Mono",monospace;font-size:14px}
+#snd[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.rail{left:0;right:0;bottom:0;padding:0 max(3vw,16px) 14px;display:flex;gap:4px;align-items:flex-end}
+.rail button{flex:1 1 0;min-height:44px;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:left;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mute)}
+.rail button:hover{background:none;color:var(--ink)}
+.rail button i{display:block;height:4px;background:var(--line);position:relative;overflow:hidden}
+.rail button i s{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+.rail button.on{color:var(--ink)}
+.rail button.on i s{background:var(--red)}
+@media(max-width:640px){.rail button span{display:none}.ttl span{display:none}}
+
+main{position:relative;z-index:5;pointer-events:none}
+main .card{pointer-events:auto}
+.hop{min-height:130vh;display:flex;align-items:center;padding:96px max(4vw,16px)}
+.hop:nth-child(even){justify-content:flex-end}
+.card{width:min(520px,100%);background:var(--bg);border:2px solid var(--ink);padding:clamp(20px,3vw,34px);box-shadow:10px 10px 0 var(--ink)}
+.card .k{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.card .k b{color:var(--redink);font-weight:500}
+.card h2{font-size:clamp(34px,4.6vw,52px);margin-bottom:16px}
+.card p{font-size:17px}
+.note{font-size:13px;color:var(--mute)}
+
+.intro{min-height:100vh;align-items:flex-end;padding-bottom:110px}
+.intro .card{width:min(640px,100%);box-shadow:none;background:transparent;border:0;padding:0}
+.intro h1{font-size:clamp(56px,10vw,128px);letter-spacing:-.05em}
+.intro .sub{font-size:clamp(18px,2vw,22px);max-width:34ch;margin-top:18px}
+.intro .how{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mute)}
+.intro .how b{color:var(--ink);font-weight:500}
+
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:8px}
+.facts div{padding:12px 10px 0 0}
+.facts b{display:block;font-size:30px;line-height:1;letter-spacing:-.03em}
+.facts span{font-size:14px;color:var(--mute)}
+
+.rules{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.rules li{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rules .act{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500}
+.rules .act.y{color:var(--redink)}
+.rules .bar{height:10px;background:var(--line)}
+.rules .bar i{display:block;height:100%;background:var(--ink)}
+.rules .pf{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mute);text-align:right}
+.rules li:hover .pf{color:var(--redink)}
+
+.sig{display:grid;border-top:2px solid var(--ink)}
+.sig button{all:unset;cursor:pointer;display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.sig button:focus-visible{outline:3px solid var(--red)}
+.sig .id{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mute)}
+.sig h3{font-size:19px}
+.sig .yr{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mute)}
+.sig .body{grid-column:2/4;display:none;font-size:15px}
+.sig .body em{display:block;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mute);margin-top:6px}
+.sig button[aria-expanded=true] h3{color:var(--redink)}
+.sig button[aria-expanded=true] .body{display:block}
+
+.hs{list-style:none;margin:0;padding:0;border-left:2px solid var(--ink)}
+.hs li{position:relative;padding:0 0 18px 20px}
+.hs li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;background:var(--bg);border:2px solid var(--ink)}
+.hs li.now::before{background:var(--red);border-color:var(--red)}
+.hs .t{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mute)}
+.hs b{display:block;font-size:17px;font-weight:500}
+
+.card.wide{width:min(900px,100%)}
+.zones{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.zones button{min-height:40px;padding:0 12px;font-size:14px;border-width:1px}
+.zones button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.map{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
+#sk{width:100%;height:auto;display:block;overflow:visible}
+#sk .e{stroke:var(--line);stroke-width:1.5}
+#sk .e.on{stroke:var(--ink);stroke-width:2}
+#sk .ring{fill:none;stroke:var(--line);stroke-dasharray:3 6}
+#sk .lf{fill:var(--bg);stroke:var(--mute);stroke-width:1.5}
+#sk .lf.on{fill:var(--ink);stroke:var(--ink)}
+#sk .lt{font:500 20px "IBM Plex Mono",monospace;fill:var(--ink)}
+#sk .zn{cursor:pointer}
+#sk .zn circle{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+#sk .zn text{font:700 20px "Space Grotesk",sans-serif;fill:var(--ink);pointer-events:none}
+#sk .zn.on circle{fill:var(--red);stroke:var(--red)}
+#sk .zn.on text{fill:#fff}
+#sk .hub circle{fill:var(--ink)}
+#sk .hub text{font:700 18px "Space Grotesk",sans-serif;fill:var(--bg)}
+#sk .pk{fill:var(--red)}
+.zinfo h3{font-size:24px;margin-bottom:6px}
+.zinfo p{font-size:16px;color:var(--mute);margin-bottom:10px}
+.zinfo ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:z;border-top:2px solid var(--ink)}
+.zinfo li{counter-increment:z;display:grid;grid-template-columns:1.8em minmax(0,1fr);padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.zinfo li::before{content:counter(z);font-family:"IBM Plex Mono",monospace;color:var(--redink)}
+.hs .d{display:block;font-size:15px;color:var(--mute)}
+@media(max-width:760px){.map{grid-template-columns:minmax(0,1fr)}}
+.core .card{box-shadow:10px 10px 0 var(--red)}
+.addr{font-family:"IBM Plex Mono",monospace;font-size:clamp(17px,2.4vw,22px);overflow-wrap:anywhere;padding:14px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px}
+.links a{text-decoration-thickness:2px;text-underline-offset:4px}
+.end{min-height:60vh;display:flex;align-items:flex-end;padding:0 max(4vw,16px) 90px;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mute)}
+
+#toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-30px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;z-index:20;font-family:"IBM Plex Mono",monospace;font-size:14px;transition:.3s;max-width:calc(100% - 32px);pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.nogl .hop{min-height:auto}
+@media(max-width:700px){.hop,.hop:nth-child(even){justify-content:center;align-items:flex-end}.card{box-shadow:6px 6px 0 var(--ink)}.core .card{box-shadow:6px 6px 0 var(--red)}.rules li{grid-template-columns:4.2em minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="hud tl"><a href="#h0">sarmat<b>/</b>packet</a></div>
+<div class="hud tr">
+  <div class="ttl"><b id="ttl">TTL 64</b><span id="hopname">origin</span></div>
+  <button id="snd" aria-pressed="false" type="button">Sound off</button>
+</div>
+<nav class="hud rail" id="rail" aria-label="Hops"></nav>
+
+<main id="main">
+  <section class="hop intro" id="h0" data-n="origin">
+    <div class="card">
+      <h1>You are<br>a packet.</h1>
+      <p class="sub">64 bytes, carrying one question: who is Sarmat Dzarakhokhov? Route yourself through my network to find out.</p>
+      <div class="how"><span><b>Scroll</b> to travel</span><span><b>Click</b> the void to ping</span><span><b>Move</b> to steer</span><span><b>Sound</b> for the full trip</span></div>
+    </div>
+  </section>
+
+  <section class="hop" id="h1" data-n="router">
+    <div class="card">
+      <div class="k"><span>Hop 1 · router</span><b>forwarded</b></div>
+      <h2>Routed here by curiosity.</h2>
+      <p>I'm Sarmat, a cybersecurity engineering student at Warsaw University of Technology and the founder of Stonekeep, an open-source privacy engineering platform. I work with Linux, Python and pentesting, and I care about privacy by design.</p>
+      <div class="facts">
+        <div><b>30</b><span>skills in 6 zones</span></div>
+        <div><b>Poland</b><span>on-site or hybrid</span></div>
+        <div><b>Open</b><span>to work</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hop" id="h2" data-n="firewall">
+    <div class="card wide">
+      <div class="k"><span>Hop 2 · firewall</span><b>6 zones inspected</b></div>
+      <h2>What the firewall lets through.</h2>
+      <p>My skills as a network: six zones, thirty services. Pick a zone and watch packets route to everything inside it.</p>
+      <div class="zones" id="zones" role="tablist" aria-label="Skill zones"></div>
+      <div class="map">
+        <svg id="sk" viewBox="0 0 640 640" role="img" aria-label="Skill network map"></svg>
+        <div class="zinfo" id="zinfo" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hop" id="h3" data-n="ids">
+    <div class="card">
+      <div class="k"><span>Hop 3 · intrusion detection</span><b>4 matches</b></div>
+      <h2>One project, four signatures.</h2>
+      <p>Stonekeep, an open-source privacy engineering platform I founded in November 2026. The sensor flagged four things it does. Open one to read the alert, or visit <a href="https://stonekeep.pl">stonekeep.pl</a>.</p>
+      <div class="sig" id="sig"></div>
+    </div>
+  </section>
+
+  <section class="hop" id="h4" data-n="tunnel">
+    <div class="card">
+      <div class="k"><span>Hop 4 · encrypted tunnel</span><b>handshake in progress</b></div>
+      <h2>Still negotiating the key.</h2>
+      <p>Where the skills above come from. The tracks are still in progress, so this handshake isn't finished yet.</p>
+      <ol class="hs" id="hs"></ol>
+    </div>
+  </section>
+
+  <section class="hop core" id="h5" data-n="core">
+    <div class="card">
+      <div class="k"><span>Hop 5 · server core</span><b>delivered</b></div>
+      <h2>Delivered. Now reply.</h2>
+      <p>You made it to the core. I'm open to work in Poland, on-site or hybrid. Send a packet back: internships, security roles, or questions about Stonekeep.</p>
+      <div class="addr" id="addr">linkedin.com/in/sarmatsec</div>
+      <div class="row"><button id="copy" type="button">Copy link</button><button id="again" type="button">Fly again</button></div>
+      <div class="links"><a href="https://www.linkedin.com/in/sarmatsec">LinkedIn</a><a href="https://stonekeep.pl">Stonekeep</a></div>
+    </div>
+  </section>
+  <div class="end">Connection closed. No cookies, no trackers. Everything ran on your device.</div>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)}
+
+/* content */
+const Z=[
+ {n:'Networks',k:'net',t:'How traffic moves, and how it gets attacked on the way.',s:['TCP/IP and the OSI model','IP, TCP and UDP weaknesses','Firewalls and network hardening','Wireless and WLAN security','Packet analysis'],f:'Google track · Cisco path · studies'},
+ {n:'Linux & endpoints',k:'lin',t:'Living in the terminal and keeping machines locked down.',s:['Terminal and Bash','Users, groups and permissions','Processes and services','Windows security basics','Endpoint and antimalware protection'],f:'Red Team Leaders Linux track · Google track · Cisco path'},
+ {n:'Detection & response',k:'det',t:'Seeing an attack in the logs and knowing what to do next.',s:['SIEM and log analysis','IDS and host-based prevention','Security alerts and triage','Incident response playbooks','Forensics basics'],f:'Google track · Cisco path'},
+ {n:'Threats & risk',k:'thr',t:'Thinking like the attacker, planning like the defender.',s:['Threat modelling and analysis','Vulnerability assessment','Risk management with NIST CSF','Defence in depth','Access control'],f:'Google track · Cisco path · pentesting practice'},
+ {n:'Code & cloud',k:'code',t:'Automating security work and shipping it.',s:['Python automation','SQL queries','CLI tools','CI/CD pipelines','AWS and GCP basics'],f:'Google track · Stonekeep'},
+ {n:'Privacy & governance',k:'prv',t:'Rules, regulations and the data they protect.',s:['GDPR workflows','PII discovery','Privacy by design and data minimisation','Security policies and standards','Cryptography basics'],f:'Stonekeep · Cisco path · educator track'}
+];
+const SV='http://www.w3.org/2000/svg',sk=$('#sk');let zs=0,pk=[];
+const CX=320,CY=320,R1=150,R2=268;
+const pol=(r,a)=>[CX+r*Math.cos(a),CY+r*Math.sin(a)];
+const za=i=>(i*60-90)*Math.PI/180,la=(i,j)=>za(i)+(j-2)*.17;
+function drawSk(){
+  let h='';
+  Z.forEach((z,i)=>{const [x,y]=pol(R1,za(i));const on=i===zs;
+    h+='<line class="e'+(on?' on':'')+'" x1="'+CX+'" y1="'+CY+'" x2="'+x+'" y2="'+y+'"/>';
+    z.s.forEach((_,j)=>{const [lx,ly]=pol(R2,la(i,j));h+='<line class="e'+(on?' on':'')+'" x1="'+x+'" y1="'+y+'" x2="'+lx+'" y2="'+ly+'"/>'});});
+  h+='<circle class="ring" cx="'+CX+'" cy="'+CY+'" r="'+R1+'"/><circle class="ring" cx="'+CX+'" cy="'+CY+'" r="'+R2+'"/>';
+  Z.forEach((z,i)=>{const on=i===zs;z.s.forEach((t,j)=>{const a=la(i,j),[lx,ly]=pol(R2,a);h+='<rect class="lf'+(on?' on':'')+'" x="'+(lx-6)+'" y="'+(ly-6)+'" width="12" height="12" transform="rotate(45 '+lx+' '+ly+')"/>';
+    if(on){const [tx,ty]=pol(R2+16,a),c=Math.cos(a);h+='<text class="lt" x="'+tx+'" y="'+(ty+5)+'" text-anchor="'+(c>.25?'start':c<-.25?'end':'middle')+'">'+(j+1)+'</text>'}})});
+  Z.forEach((z,i)=>{const [x,y]=pol(R1,za(i)),on=i===zs;h+='<g class="zn'+(on?' on':'')+'" data-i="'+i+'"><circle cx="'+x+'" cy="'+y+'" r="'+(on?30:22)+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+(i+1)+'</text></g>'});
+  h+='<g class="hub"><circle cx="'+CX+'" cy="'+CY+'" r="44"/><text x="'+CX+'" y="'+(CY+6)+'" text-anchor="middle">Sarmat</text></g><g id="pks"></g>';
+  sk.innerHTML=h;
+  const z=Z[zs];
+  $('#zinfo').innerHTML='<h3>'+esc(z.n)+'</h3><p>'+esc(z.t)+'</p><ol>'+z.s.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><div class="note">Learned through: '+esc(z.f)+'</div>';
+  [...$('#zones').children].forEach((b,i)=>b.setAttribute('aria-selected',i===zs));
+  pk=z.s.map((_,j)=>({j,t:-j*.18}));
+}
+$('#zones').innerHTML=Z.map((z,i)=>'<button type="button" role="tab" data-i="'+i+'">'+(i+1)+' '+esc(z.n)+'</button>').join('');
+function pickZ(i){zs=i;drawSk();blip(330*2**(SC[i]/12))}
+$('#zones').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickZ(+b.dataset.i)});
+sk.addEventListener('click',e=>{const g=e.target.closest('.zn');if(g)pickZ(+g.dataset.i)});
+drawSk();
+function animPk(){
+  const g=sk.querySelector('#pks');
+  if(g){const [dx,dy]=pol(R1,za(zs));let h='';
+    pk.forEach(p=>{p.t+=.008;if(p.t>1)p.t=0;if(p.t<0)return;const [lx,ly]=pol(R2,la(zs,p.j));let x,y;
+      if(p.t<.45){const q=p.t/.45;x=CX+(dx-CX)*q;y=CY+(dy-CY)*q}else{const q=(p.t-.45)/.55;x=dx+(lx-dx)*q;y=dy+(ly-dy)*q}
+      h+='<circle class="pk" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5"/>'});
+    g.innerHTML=h}
+  requestAnimationFrame(animPk);
+}
+if(!reduce)requestAnimationFrame(animPk);
+const S=[['Automated PII detection','Detect','Finds personal data fields across SQL migrations, Prisma, TypeORM, JSON Schema and OpenAPI definitions.','SQL · Prisma · TypeORM · OpenAPI'],['Privacy checks in CI/CD','Block','Catches undocumented personal data fields before deployment, so privacy issues fail the build instead of reaching production.','CI/CD · CLI'],['Data subject workflows','Comply','Access, export, deletion and anonymization workflows across databases and third-party services, for GDPR.','GDPR · data rights'],['Open source, local-first','Ship','Built around privacy by design, data minimization and a local-first architecture. Released under the Apache 2.0 license.','Apache 2.0 · CLI']];
+$('#sig').innerHTML=S.map((p,i)=>'<button type="button" aria-expanded="'+(i===0)+'"><span class="id">sid '+(4100+i)+'</span><h3>'+esc(p[0])+'</h3><span class="yr">'+p[1]+'</span><span class="body">'+esc(p[2])+'<em>'+esc(p[3])+'</em></span></button>').join('');
+const H=[['ClientHello','Cybersecurity engineering studies','Warsaw University of Technology. The base layer: networks, systems, cryptography.'],['ServerHello','Google cybersecurity track','Security foundations, NIST frameworks, Linux and SQL, SIEM and IDS, incident response, Python automation.'],['Certificate','Cisco junior analyst path','Network defence, endpoint security, threat management, cryptography, WLAN and cloud security.'],['Key exchange','Red Team Leaders tracks','Linux from the terminal, and learning to teach security to others.'],['Finished','Stonekeep, applied','Putting it all into an open-source privacy engineering platform. Still in progress.']];
+$('#hs').innerHTML=H.map((h,i)=>'<li'+(i===H.length-1?' class="now"':'')+'><span class="t">'+h[0]+' · in progress</span><b>'+esc(h[1])+'</b><span class="d">'+esc(h[2])+'</span></li>').join('');
+
+/* audio */
+let audio=null,drone=[],dg=null,flt=null;
+const SC=[0,3,5,7,10,12,15],BASE=[55,82.4,110.2];
+function startAudio(){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;
+  audio=new A();
+  dg=audio.createGain();dg.gain.value=0;flt=audio.createBiquadFilter();flt.type='lowpass';flt.frequency.value=600;
+  flt.connect(dg);dg.connect(audio.destination);
+  BASE.forEach((f,i)=>{const o=audio.createOscillator();o.type=i===1?'triangle':'sine';o.frequency.value=f;const g=audio.createGain();g.gain.value=i===0?.5:.22;o.connect(g);g.connect(flt);o.start();drone.push(o)});
+  return true;
+}
+const soundOn=()=>$('#snd').getAttribute('aria-pressed')==='true';
+function tone(f,d,v,type){if(!audio||!soundOn())return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d+.05)}
+function blip(f){tone(f,.35,.08,'triangle')}
+function chord(i){const b=220*2**(SC[i%SC.length]/12);[1,1.5,2].forEach((m,k)=>setTimeout(()=>tone(b*m,1.6,.05),k*70))}
+$('#snd').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!audio&&!startAudio()){toast('No audio in this browser');return}
+  const on=!soundOn();
+  b.setAttribute('aria-pressed',on);b.textContent=on?'Sound on':'Sound off';
+  const t=audio.currentTime;dg.gain.cancelScheduledValues(t);dg.gain.setValueAtTime(dg.gain.value,t);
+  if(on){audio.resume();dg.gain.linearRampToValueAtTime(.18,t+.8);chord(Math.round(cur))}
+  else dg.gain.linearRampToValueAtTime(0,t+.4);
+});
+$('#sig').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);blip(o?330:660)});
+
+/* hops */
+const hops=[...document.querySelectorAll('.hop')];
+const NH=hops.length;
+$('#rail').innerHTML=hops.map((h,i)=>'<button type="button" data-i="'+i+'"><span>'+i+' '+h.dataset.n+'</span><i><s></s></i></button>').join('');
+const railB=[...$('#rail').children];
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hops[+b.dataset.i].scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})});
+$('#again').addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://www.'+$('#addr').textContent);toast('Link copied')}catch(e){toast('Copy blocked: select it by hand')}});
+
+function progress(){
+  const c=scrollY+innerHeight/2;let i=0;
+  for(let k=0;k<NH;k++)if(hops[k].offsetTop<=c)i=k;
+  const h=hops[i],f=(c-h.offsetTop)/h.offsetHeight;
+  const t=i===0?Math.max(0,f-.5):i+f-.5;
+  return Math.max(0,Math.min(NH-1,t));
+}
+let tgt=0,cur=0,lastHop=-1;
+function hud(){
+  const hi=Math.round(cur);
+  railB.forEach((b,i)=>{b.classList.toggle('on',i===hi);b.querySelector('s').style.transform='scaleX('+Math.max(0,Math.min(1,cur-i+1))+')'});
+  if(hi!==lastHop){lastHop=hi;$('#ttl').textContent='TTL '+(64-hi);$('#hopname').textContent=hops[hi].dataset.n;chord(hi)}
+}
+
+/* 3D */
+let ok=false;
+try{ok=!!window.THREE&&!!document.createElement('canvas').getContext('webgl')}catch(e){ok=false}
+if(!ok){$('#gl').classList.add('off');document.body.classList.add('nogl');addEventListener('scroll',()=>{cur=tgt=progress();hud()},{passive:true});hud()}
+else{
+  const T=window.THREE;
+  const cv=$('#gl');
+  const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.setClearColor(0xf4f4f1,1);
+  const scene=new T.Scene();scene.fog=new T.Fog(0xf4f4f1,16,90);
+  const cam=new T.PerspectiveCamera(62,1,.1,400);
+  const clock=new T.Clock();
+  const INK=new T.LineBasicMaterial({color:0x0a0a0a,transparent:true,opacity:.85});
+  const INK2=new T.LineBasicMaterial({color:0x0a0a0a,transparent:true,opacity:.3});
+  const RED=new T.MeshBasicMaterial({color:0xff2e12});
+  const REDL=new T.LineBasicMaterial({color:0xff2e12});
+  const SEG=70;
+  const pts=[];for(let i=-1;i<=NH;i++)pts.push(new T.Vector3(Math.sin(i*1.25)*16,Math.cos(i*.9)*7,-i*SEG));
+  const curve=new T.CatmullRomCurve3(pts,false,'catmullrom',.4);
+  const U=i=>(i+1)/(NH+1);
+  const frame=i=>{const u=U(i),p=curve.getPoint(u),tg=curve.getTangent(u);const g=new T.Group();g.position.copy(p);g.lookAt(p.clone().add(tg));return g};
+  const segs=(pos,mat)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));return new T.LineSegments(g,mat)};
+  const objs={};
+
+  {const n=3500,a=new Float32Array(n*3);for(let k=0;k<n;k++){const p=curve.getPoint(Math.random());a[k*3]=p.x+(Math.random()-.5)*70;a[k*3+1]=p.y+(Math.random()-.5)*50;a[k*3+2]=p.z+(Math.random()-.5)*40}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));scene.add(new T.Points(g,new T.PointsMaterial({color:0x0a0a0a,size:.12,transparent:true,opacity:.5})))}
+  {const l=new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(600)),new T.LineDashedMaterial({color:0x0a0a0a,dashSize:.6,gapSize:1.2,transparent:true,opacity:.4}));l.computeLineDistances();scene.add(l)}
+
+  // origin grid
+  {const g=frame(0),pos=[];for(let x=-40;x<=40;x+=4)pos.push(x,-8,-40,x,-8,30);for(let z=-40;z<=30;z+=4)pos.push(-40,-8,z,40,-8,z);g.add(segs(pos,INK2));scene.add(g)}
+  // router
+  {const g=frame(1);g.translateZ(6);const N=14,r=11,pos=[];const ne=new T.EdgesGeometry(new T.BoxGeometry(1.1,1.1,1.1));
+   for(let k=0;k<N;k++){const a=k/N*Math.PI*2,x=Math.cos(a)*r,y=Math.sin(a)*r;pos.push(0,0,0,x,y,0);const a2=((k+5)%N)/N*Math.PI*2;pos.push(x,y,0,Math.cos(a2)*r,Math.sin(a2)*r,0);const m=new T.LineSegments(ne,INK);m.position.set(x,y,0);g.add(m)}
+   g.add(segs(pos,INK2));g.add(new T.LineSegments(new T.EdgesGeometry(new T.OctahedronGeometry(2.4)),REDL));scene.add(g);objs.r=g}
+  // firewall
+  {const g=frame(2);g.translateZ(-6);const pos=[],bw=3,bh=1.5,cols=18,rows=14;const eg=new T.EdgesGeometry(new T.BoxGeometry(bw*.94,bh*.9,1.2)).attributes.position.array;
+   const reds=new T.Group();
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const px=(x-cols/2+(y%2?.5:0))*bw,py=(y-rows/2)*bh;if(Math.abs(px)<4.6&&Math.abs(py)<3.2)continue;
+     for(let k=0;k<eg.length;k+=3)pos.push(eg[k]+px,eg[k+1]+py,eg[k+2]);
+     if((x*7+y*13)%23===0){const m=new T.Mesh(new T.PlaneGeometry(bw*.9,bh*.84),RED);m.position.set(px,py,.62);reds.add(m)}}
+   g.add(segs(pos,INK));g.add(reds);g.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(9,6.2,1.6)),REDL));scene.add(g);objs.reds=reds}
+  // IDS eye
+  {const g=frame(3);g.translateZ(6);
+   const ico=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(8,1)),INK);g.add(ico);
+   const ring=new T.LineSegments(new T.EdgesGeometry(new T.TorusGeometry(12,.15,4,90)),INK2);g.add(ring);
+   const ring2=new T.LineSegments(new T.EdgesGeometry(new T.TorusGeometry(14.5,.1,3,120)),REDL);ring2.rotation.x=1.2;g.add(ring2);
+   g.add(new T.Mesh(new T.SphereGeometry(1.6,24,16),RED));scene.add(g);objs.ids={ico,ring,ring2}}
+  // tunnel
+  {const hex=[];for(let k=0;k<=6;k++){const a=k/6*Math.PI*2;hex.push(new T.Vector3(Math.cos(a)*7,Math.sin(a)*7,0))}const hg=new T.BufferGeometry().setFromPoints(hex);
+   const u0=U(3.4),u1=U(4.55),rings=[];
+   for(let k=0;k<70;k++){const u=u0+(u1-u0)*k/69,p=curve.getPoint(u),tg=curve.getTangent(u);const l=new T.Line(hg,k%9===0?REDL:INK);l.position.copy(p);l.lookAt(p.clone().add(tg));l.rotateZ(k*.09);l.userData.k=k;scene.add(l);rings.push(l)}
+   objs.tun=rings}
+  // core
+  {const g=frame(5);g.translateZ(8);const n=2600,a=new Float32Array(n*3);for(let k=0;k<n;k++){const ph=Math.acos(1-2*(k+.5)/n),th=Math.PI*(1+Math.sqrt(5))*k;a[k*3]=Math.cos(th)*Math.sin(ph)*9;a[k*3+1]=Math.sin(th)*Math.sin(ph)*9;a[k*3+2]=Math.cos(ph)*9}
+   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(a,3));const sp=new T.Points(pg,new T.PointsMaterial({color:0x0a0a0a,size:.12}));g.add(sp);
+   const c=new T.Mesh(new T.SphereGeometry(2.2,32,20),RED);g.add(c);
+   const orb=new T.LineSegments(new T.EdgesGeometry(new T.TorusGeometry(13,.08,3,140)),INK2);orb.rotation.x=1.4;g.add(orb);
+   scene.add(g);objs.core={sp,c,orb}}
+  // packet
+  const packet=new T.Group();packet.add(new T.Mesh(new T.OctahedronGeometry(.42),RED));packet.add(new T.LineSegments(new T.EdgesGeometry(new T.OctahedronGeometry(.62)),INK));scene.add(packet);
+  const TN=30,hist=[];const trail=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:TN},()=>new T.Vector3())),new T.LineBasicMaterial({color:0xff2e12,transparent:true,opacity:.6}));trail.frustumCulled=false;scene.add(trail);
+
+  const pings=[];
+  const ringG=new T.BufferGeometry().setFromPoints(Array.from({length:65},(_,k)=>{const a=k/64*Math.PI*2;return new T.Vector3(Math.cos(a),Math.sin(a),0)}));
+  function ping(){const l=new T.Line(ringG,new T.LineBasicMaterial({color:0xff2e12,transparent:true,opacity:1}));l.position.copy(packet.position);l.quaternion.copy(cam.quaternion);l.userData.t=0;scene.add(l);pings.push(l);blip(440*2**(SC[(Math.random()*SC.length)|0]/12))}
+  let mx=0,my=0,W=1;
+  addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.card'))return;ping()});
+  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+
+  function resize(){W=innerWidth;const h=innerHeight;renderer.setSize(W,h,false);cam.aspect=W/h;cam.fov=W<700?74:62;cam.updateProjectionMatrix()}
+  const roW=new ResizeObserver(resize);roW.observe(document.documentElement);resize();
+
+  const side=new T.Vector3(),up=new T.Vector3(0,1,0);let offS=0;
+  function render(){
+    const dt=Math.min(.05,clock.getDelta()),time=clock.elapsedTime,spin=reduce?0:1;
+    const u=U(cur)*.999,ua=Math.max(0,u-.035);
+    const p=curve.getPoint(ua),look=curve.getPoint(Math.min(1,u+.004));
+    side.crossVectors(curve.getTangent(ua),up).normalize();
+    const hi=Math.round(cur);
+    const offT=W>700&&hi>0?(hi%2?-3.4:3.4):0;offS+=(offT-offS)*.05;
+    cam.position.copy(p).addScaledVector(side,-offS*.6).addScaledVector(up,1.2);
+    cam.lookAt(look.addScaledVector(side,-offS));
+    const pp=curve.getPoint(Math.min(1,ua+.012)).addScaledVector(side,mx*2.4).addScaledVector(up,-my*1.6+.4);
+    packet.position.lerp(pp,.12);packet.rotation.x+=dt*1.4*spin;packet.rotation.y+=dt*1.9*spin;
+    hist.unshift(packet.position.clone());if(hist.length>TN)hist.pop();
+    const ta=trail.geometry.attributes.position;for(let k=0;k<TN;k++){const q=hist[Math.min(k,hist.length-1)];ta.setXYZ(k,q.x,q.y,q.z)}ta.needsUpdate=true;
+    objs.r.rotation.z+=dt*.12*spin;
+    objs.ids.ico.rotation.y+=dt*.25*spin;objs.ids.ico.rotation.x+=dt*.1*spin;objs.ids.ring.rotation.z-=dt*.4*spin;objs.ids.ring2.rotation.z+=dt*.6*spin;
+    objs.core.sp.rotation.y+=dt*.15*spin;objs.core.orb.rotation.z+=dt*.3*spin;objs.core.c.scale.setScalar(1+Math.sin(time*2.2)*.08*spin);
+    objs.reds.children.forEach((m,k)=>m.visible=!spin||Math.sin(time*1.5+k*1.7)>-.3);
+    objs.tun.forEach(l=>l.rotateZ(dt*.15*spin*(l.userData.k%2?1:-1)));
+    for(let k=pings.length-1;k>=0;k--){const l=pings[k];l.userData.t+=dt;const t=l.userData.t;l.scale.setScalar(.5+t*14);l.material.opacity=Math.max(0,1-t/1.4);if(t>1.4){scene.remove(l);l.material.dispose();pings.splice(k,1)}}
+    renderer.render(scene,cam);
+  }
+  function loop(){
+    tgt=progress();cur+=(tgt-cur)*(reduce?1:.08);hud();
+    if(audio&&soundOn()){const sp=Math.abs(tgt-cur),t=audio.currentTime;flt.frequency.setTargetAtTime(400+sp*4000+cur*120,t,.1);drone.forEach((o,i)=>o.frequency.setTargetAtTime(BASE[i]*2**(SC[Math.round(cur)%SC.length]/24),t,.4))}
+    render();requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
